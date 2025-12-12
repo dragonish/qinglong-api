@@ -16,6 +16,27 @@ export interface EnvItem {
   potition: number;
 }
 
+export interface CronItem {
+  /** Task ID */
+  id: number;
+  /** Task name */
+  name: string;
+  /** Command to execute */
+  command: string;
+  /** Cron schedule expression */
+  schedule: string;
+  /** Task status (0=idle, 1=running, 2=queued) */
+  status: number;
+  /** 0=enabled, 1=disabled */
+  isDisabled: number;
+  /** Array of labels */
+  labels: string[];
+  /** Script to run before task */
+  task_before: string;
+  /** Script to run after task */
+  task_after: string;
+}
+
 export interface Response {
   /** Response code */
   code: number;
@@ -375,6 +396,31 @@ export interface SystemNotifyRequest {
   notificationInfo?: NotificationInfo;
 }
 
+export interface GetCronsRequest {
+  /** String to search for in task names, commands, schedules, or labels */
+  searchValue?: string;
+}
+
+export interface GetCronsResponse extends Response {
+  /** Array of cron items with properties */
+  data: CronItem[];
+}
+
+export interface GetCronRequest {
+  /** The task ID */
+  id: number;
+}
+
+export interface GetCronResponse extends Response {
+  /** Cron item with full details */
+  data: CronItem;
+}
+
+export interface TasksRequest {
+  /** Array of task IDs to enable */
+  ids: number[];
+}
+
 /** Retrieves a list of environments */
 export type GetEnvs = (request: GetEnvsRequest) => Promise<EnvsResponse>;
 
@@ -405,6 +451,36 @@ export type GetEnvById = (request: GetEnvByIdRequest) => Promise<EnvResponse>;
 /** Sends system notifications */
 export type SystemNotify = (request: SystemNotifyRequest) => Promise<Response>;
 
+/**
+ * Query Cron Tasks
+ * @since qinglong v2.20.0
+ */
+export type GetCrons = (request?: GetCronsRequest) => Promise<GetCronsResponse>;
+
+/**
+ * Get Cron Task by ID
+ * @since qinglong v2.20.0
+ */
+export type GetCronById = (request: GetCronRequest) => Promise<GetCronResponse>;
+
+/**
+ * Enable Cron Tasks
+ * @since qinglong v2.20.0
+ */
+export type EnableCrons = (request: TasksRequest) => Promise<Response>;
+
+/**
+ * Disable Cron Tasks
+ * @since qinglong v2.20.0
+ */
+export type DisableCrons = (request: TasksRequest) => Promise<Response>;
+
+/**
+ * Manually Execute Cron Tasks
+ * @since qinglong v2.20.0
+ */
+export type RunCrons = (request: TasksRequest) => Promise<Response>;
+
 declare global {
   /** built-in APIs entry point */
   class QLAPI {
@@ -428,5 +504,30 @@ declare global {
     static getEnvById: GetEnvById;
     /** Sends system notifications */
     static systemNotify: SystemNotify;
+    /**
+     * List/search cron tasks
+     * @since qinglong v2.20.0
+     */
+    static getCrons: GetCrons;
+    /**
+     * Get Cron Task by ID
+     * @since qinglong v2.20.0
+     */
+    static getCronById: GetCronById;
+    /**
+     * Enable Cron Tasks
+     * @since qinglong v2.20.0
+     */
+    static enableCrons: EnableCrons;
+    /**
+     * Disable Cron Tasks
+     * @since qinglong v2.20.0
+     */
+    static disableCrons: DisableCrons;
+    /**
+     * Manually Execute Cron Tasks
+     * @since qinglong v2.20.0
+     */
+    static runCrons: RunCrons;
   }
 }
